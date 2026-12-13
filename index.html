@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forex Sessions & Live Market Tracker (UAE Time - GST)</title>
+    <!-- Tailwind CSS for sleek dark trading terminal aesthetic -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .grid-cols-24 { grid-template-columns: repeat(24, minmax(0, 1fr)); }
+    </style>
+</head>
+<body class="bg-[#070b14] text-slate-200 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800/80 pb-6">
+            <div>
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs px-2.5 py-0.5 rounded font-semibold tracking-wide">
+                        UAE STANDARD TIME • GST (UTC+4)
+                    </span>
+                    <span class="flex h-2.5 w-2.5 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">Forex Sessions & Live Market Tracker</h1>
+                <p class="text-slate-400 text-sm mt-1">Live market session timings, overlaps, real-time rates, and economic events in Gulf Standard Time.</p>
+            </div>
+
+            <!-- Live Clock Card -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center gap-4 shadow-xl min-w-[270px]">
+                <div class="p-3 bg-indigo-500/10 text-indigo-400 rounded-xl">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest block">CURRENT UAE TIME</span>
+                    <div id="live-time" class="text-2xl font-bold text-white mono leading-none my-1">--:--:-- --</div>
+                    <div id="live-date" class="text-xs text-slate-500 font-medium">Loading date...</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Current Status Banner -->
+        <div id="status-bar" class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div class="flex items-center gap-3">
+                <span class="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                </span>
+                <div>
+                    <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">CURRENT MARKET STATE</span>
+                    <span id="active-summary" class="text-sm font-bold text-white">Calculating active sessions...</span>
+                </div>
+            </div>
+            <div class="text-xs text-slate-300 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800/80 flex items-center gap-2">
+                <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+                <span>London–NY Overlap <strong class="text-amber-400">(4:00 PM – 8:00 PM GST)</strong> represents peak daily global volume.</span>
+            </div>
+        </div>
+
+        <!-- 24-Hour Visual Timeline -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+            <h2 class="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-400"></i>
+                24-Hour Market Session Timeline (GST)
+            </h2>
+            <div class="overflow-x-auto pb-2">
+                <div class="min-w-[820px] relative">
+                    <!-- Hours Scale -->
+                    <div class="grid grid-cols-24 text-center text-[10px] mono text-slate-500 border-b border-slate-800/60 pb-2 mb-3">
+                        <div>12 AM</div><div>1 AM</div><div>2 AM</div><div>3 AM</div>
+                        <div class="font-bold text-emerald-400">4 AM</div><div>5 AM</div><div>6 AM</div><div>7 AM</div>
+                        <div>8 AM</div><div>9 AM</div><div>10 AM</div><div class="font-bold text-sky-400">11 AM</div>
+                        <div>12 PM</div><div>1 PM</div><div>2 PM</div><div>3 PM</div>
+                        <div class="font-bold text-indigo-400">4 PM</div><div>5 PM</div><div>6 PM</div><div>7 PM</div>
+                        <div>8 PM</div><div>9 PM</div><div>10 PM</div><div>11 PM</div>
+                    </div>
+
+                    <!-- Bars Container -->
+                    <div class="space-y-2.5 relative bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
+                        <!-- Live Time Vertical Marker -->
+                        <div id="timeline-marker" class="absolute top-0 bottom-0 w-0.5 bg-amber-400 z-10 shadow-[0_0_10px_rgba(251,191,36,0.9)] transition-all duration-300" style="left: 0%;">
+                            <div class="absolute -top-1 -left-1.5 w-3.5 h-3.5 bg-amber-400 rounded-full border-2 border-slate-950"></div>
+                        </div>
+
+                        <!-- Asian Bar (04:00 - 13:00 GST) -->
+                        <div class="relative h-7 bg-slate-900/40 rounded-lg">
+                            <div class="absolute h-full rounded-lg bg-emerald-500/10 border-l-4 border-emerald-500 text-emerald-300 text-[10px] font-bold flex items-center px-3" style="left: 16.66%; width: 37.5%;">
+                                ASIAN (TOKYO): 4 AM – 1 PM GST
+                            </div>
+                        </div>
+
+                        <!-- London Bar (11:00 - 20:00 GST) -->
+                        <div class="relative h-7 bg-slate-900/40 rounded-lg">
+                            <div class="absolute h-full rounded-lg bg-sky-500/10 border-l-4 border-sky-500 text-sky-300 text-[10px] font-bold flex items-center px-3" style="left: 45.83%; width: 37.5%;">
+                                LONDON: 11 AM – 8 PM GST
+                            </div>
+                        </div>
+
+                        <!-- New York Bar (16:00 - 01:00 GST) -->
+                        <div class="relative h-7 bg-slate-900/40 rounded-lg">
+                            <div class="absolute h-full rounded-lg bg-indigo-500/10 border-l-4 border-indigo-500 text-indigo-300 text-[10px] font-bold flex items-center px-3" style="left: 66.66%; width: 37.5%;">
+                                NEW YORK: 4 PM – 1 AM GST
+                            </div>
+                        </div>
+
+                        <!-- Overlap Bar (16:00 - 20:00 GST) -->
+                        <div class="relative h-7 bg-slate-900/40 rounded-lg">
+                            <div class="absolute h-full rounded-lg bg-amber-500/20 border-l-4 border-amber-500 text-amber-300 text-[10px] font-bold flex items-center px-3" style="left: 66.66%; width: 16.66%;">
+                                LONDON – NY OVERLAP: 4 PM – 8 PM GST ★ PEAK LIQUIDITY
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Session Cards Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+            <!-- Asian Card -->
+            <div id="card-asian" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="badge-asian" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-400">Closed</span>
+                        <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/5 px-2 py-0.5 rounded border border-emerald-500/10">Low Volatility</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="sun" class="w-4 h-4 text-emerald-400"></i> Asian Session
+                    </h3>
+                    <div class="text-sm font-bold text-emerald-400 mono mt-1">04:00 AM – 01:00 PM GST</div>
+                    <p class="text-slate-400 text-xs mt-2 leading-relaxed">Tokyo & Sydney active. Often consolidative, range-bound trading before Europe wakes up.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/60">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Active Pairs</span>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">USD/JPY</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">AUD/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">NZD/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">EUR/JPY</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- London Card -->
+            <div id="card-london" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="badge-london" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-400">Closed</span>
+                        <span class="text-[10px] font-bold text-sky-400 bg-sky-500/5 px-2 py-0.5 rounded border border-sky-500/10">High Volatility</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="building-2" class="w-4 h-4 text-sky-400"></i> London Session
+                    </h3>
+                    <div class="text-sm font-bold text-sky-400 mono mt-1">11:00 AM – 08:00 PM GST</div>
+                    <p class="text-slate-400 text-xs mt-2 leading-relaxed">Major institutional liquidity. Trend breakout formations and high European session momentum.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/60">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Active Pairs</span>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">EUR/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">GBP/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">EUR/JPY</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">XAU/USD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New York Card -->
+            <div id="card-ny" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="badge-ny" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-400">Closed</span>
+                        <span class="text-[10px] font-bold text-indigo-400 bg-indigo-500/5 px-2 py-0.5 rounded border border-indigo-500/10">High Volatility</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="landmark" class="w-4 h-4 text-indigo-400"></i> New York Session
+                    </h3>
+                    <div class="text-sm font-bold text-indigo-400 mono mt-1">04:00 PM – 01:00 AM GST</div>
+                    <p class="text-slate-400 text-xs mt-2 leading-relaxed">Wall Street open. High volume, key US economic reports, and sudden volatility shifts.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/60">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Active Pairs</span>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">EUR/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">GBP/USD</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">USD/JPY</span>
+                        <span class="text-[10px] font-mono bg-slate-950 px-1.5 py-0.5 rounded text-slate-300 border border-slate-800">XAU/USD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlap Card -->
+            <div id="card-overlap" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between transition-all duration-300">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span id="badge-overlap" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-400">Closed</span>
+                        <span class="text-[10px] font-bold text-amber-400 bg-amber-500/5 px-2 py-0.5 rounded border border-amber-500/10">Peak Volatility</span>
+                    </div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-1.5">
+                        <i data-lucide="zap" class="w-4 h-4 text-amber-400 animate-pulse"></i> London–NY Overlap
+                    </h3>
+                    <div class="text-sm font-bold text-amber-400 mono mt-1">04:00 PM – 08:00 PM GST</div>
+                    <p class="text-slate-400 text-xs mt-2 leading-relaxed">Most active period of the day. Highest concentration of volume, NFP, CPI, and Fed reports.</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/60">
+                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Key High-Impact Events</span>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="text-[9px] font-semibold bg-rose-500/10 px-1.5 py-0.5 rounded text-rose-300 border border-rose-500/20">NFP (Jobs)</span>
+                        <span class="text-[9px] font-semibold bg-rose-500/10 px-1.5 py-0.5 rounded text-rose-300 border border-rose-500/20">CPI (Inflation)</span>
+                        <span class="text-[9px] font-semibold bg-rose-500/10 px-1.5 py-0.5 rounded text-rose-300 border border-rose-500/20">FOMC / Rates</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Market Data & Economic News Widgets -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Live Tickers & Mini Charts (Col Span 2) -->
+            <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col h-[520px]">
+                <h2 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                    Live Market Rates & Performance (Real-Time)
+                </h2>
+                <div class="flex-1 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <!-- TradingView Market Tickers Widget -->
+                    <div class="tradingview-widget-container" style="width: 100%; height: 100%;">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+                        {
+                            "colorTheme": "dark",
+                            "dateRange": "1D",
+                            "showChart": true,
+                            "locale": "en",
+                            "width": "100%",
+                            "height": "100%",
+                            "largeChartUrl": "",
+                            "isTransparent": true,
+                            "showSymbolLogo": true,
+                            "showFloatingTooltip": false,
+                            "tabs": [
+                                {
+                                    "title": "Forex Majors & Gold",
+                                    "symbols": [
+                                        { "s": "FX:EURUSD", "d": "EUR / USD" },
+                                        { "s": "FX:GBPUSD", "d": "GBP / USD" },
+                                        { "s": "FX:USDJPY", "d": "USD / JPY" },
+                                        { "s": "FX:AUDUSD", "d": "AUD / USD" },
+                                        { "s": "FX:NZDUSD", "d": "NZD / USD" },
+                                        { "s": "OANDA:XAUUSD", "d": "Gold (XAU / USD)" },
+                                        { "s": "FX:EURJPY", "d": "EUR / JPY" }
+                                    ]
+                                }
+                            ]
+                        }
+                        </script>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Economic Calendar (Col Span 1) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col h-[520px]">
+                <h2 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i>
+                    Live Global Economic Calendar
+                </h2>
+                <div class="flex-1 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+                    <!-- TradingView Economic Calendar Widget -->
+                    <div class="tradingview-widget-container" style="width: 100%; height: 100%;">
+                        <div class="tradingview-widget-container__widget"></div>
+                        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+                        {
+                            "colorTheme": "dark",
+                            "isTransparent": true,
+                            "width": "100%",
+                            "height": "100%",
+                            "locale": "en",
+                            "importanceFilter": "-1,0,1"
+                        }
+                        </script>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        lucide.createIcons();
+
+        function updateTracker() {
+            // Compute UAE Standard Time (GST is consistently UTC+4)
+            const now = new Date();
+            const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+            const gstTime = new Date(utc + (4 * 60 * 60 * 1000));
+
+            const hours = gstTime.getHours();
+            const minutes = gstTime.getMinutes();
+            const seconds = gstTime.getSeconds();
+            const decimalTime = hours + (minutes / 60);
+
+            // Update Header Clock Displays
+            const timeStr = gstTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const dateStr = gstTime.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+            document.getElementById('live-time').innerText = timeStr;
+            document.getElementById('live-date').innerText = dateStr;
+
+            // Update visual timeline indicator position
+            const markerPct = (decimalTime / 24) * 100;
+            document.getElementById('timeline-marker').style.left = `${markerPct}%`;
+
+            // Active Sessions Evaluation (GST Times)
+            const sessions = [
+                { id: 'asian', name: 'Asian (Tokyo)', start: 4, end: 13, color: 'emerald' },
+                { id: 'london', name: 'London (European)', start: 11, end: 20, color: 'sky' },
+                { id: 'ny', name: 'New York (US)', start: 16, end: 25, color: 'indigo' }, // 25 = 1 AM next day
+                { id: 'overlap', name: 'London–NY Overlap', start: 16, end: 20, color: 'amber' }
+            ];
+
+            let activeSessions = [];
+
+            sessions.forEach(s => {
+                let isActive = false;
+                if (s.end > 24) {
+                    isActive = (decimalTime >= s.start || decimalTime < (s.end - 24));
+                } else {
+                    isActive = (decimalTime >= s.start && decimalTime < s.end);
+                }
+
+                const card = document.getElementById(`card-${s.id}`);
+                const badge = document.getElementById(`badge-${s.id}`);
+
+                if (isActive) {
+                    activeSessions.push(s.name);
+                    card.className = `bg-slate-900 border-2 border-${s.color}-500/50 rounded-2xl p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(59,130,246,0.15)] ring-1 ring-${s.color}-500/10 transition-all duration-300`;
+                    badge.innerText = '● Live Now';
+                    badge.className = `text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-${s.color}-500/20 text-${s.color}-300 border border-${s.color}-500/20`;
+                } else {
+                    card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between opacity-70 hover:opacity-100 transition-all duration-300";
+                    badge.innerText = 'Closed';
+                    badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider bg-slate-800 text-slate-500";
+                }
+            });
+
+            // Update top status bar description
+            const summary = document.getElementById('active-summary');
+            if (activeSessions.length > 0) {
+                summary.innerHTML = `Active sessions right now: <span class="text-emerald-400 font-bold">${activeSessions.join(' & ')}</span>`;
+            } else {
+                summary.innerHTML = `<span class="text-slate-400">Markets currently in off-peak session transition.</span>`;
+            }
+        }
+
+        setInterval(updateTracker, 1000);
+        updateTracker();
+    </script>
+</body>
+</html>
